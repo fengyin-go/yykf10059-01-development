@@ -76,3 +76,23 @@ npm run build
 ## 工作台使用
 
 移动入口 /desk/index.html。使用 HTTPS 或 localhost 首次在线打开。草稿存于 localStorage，确认的日志存于 IndexedDB。支持定位、离线重开及 JSON 导出，数据按设备及站点保留。
+
+## 泵组保养履历（换牌场景）
+
+移动端设备卡入口 `/pump`，默认扫到 B42。相关文件：
+
+| 文件 | 作用 |
+| --- | --- |
+| `src/data/maintenance.ts` | 泵设备、牌号挂载台账、加注作业、领油单的本地示例数据与类型 |
+| `src/domain/pump-maintenance.ts` | 牌号→实物泵归属、履历、领油待办、领油单对账规则 |
+| `src/views/PumpMaintenanceView.vue` | 设备卡：扫码、换牌前后履历、领油待办、领油单溯原 |
+
+- **按采集时点归属**：加注归哪台泵由 `capturedAt` 时刻 `capturedTag` 在 `tagMounts`
+  里挂在哪台设备决定；回传时旧牌已改挂别的泵，也不会把早上的作业认领过去。
+- **同一凭据只一笔**：`voucherId` 相同的作业只计最早一笔，旧机重复提交记录在
+  `duplicates` 里做审计。
+- **一次加注只落一台设备**：牌号空档期（拆下未挂上）的采集不归属任何设备。
+- **领油待办**：已核实且未挂领油单的加注按「设备 + 油点」累加；作业中断的加注保留
+  原 `requisitionId`，可回到原单继续核实。
+- **领油单对账**：`balanceSnapshot` / `snapshotVerifiedAt` 是发单时核过的油点与余量，
+  之后补回传的作业只生成余量更正记录，已发出的领油量不改写，`explanation` 说明差异。

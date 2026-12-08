@@ -9,6 +9,9 @@
         <RouterLink to="/dashboard" class="nav-item nav-highlight">
           巡检看板
         </RouterLink>
+        <RouterLink to="/pump" class="nav-item nav-highlight">
+          泵组保养履历
+        </RouterLink>
         <RouterLink v-for="item in navModules" :key="item.path" :to="item.path" class="nav-item">
           {{ item.label }}
         </RouterLink>
